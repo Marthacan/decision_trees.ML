@@ -1,0 +1,17 @@
+As explained in the issue raised in the repo (https://github.com/Marthacan/decision_trees.ML/issues/1#issue-3738597924)
+
+The code fails to load the training data in some environments due to a relative file path:
+
+data = pd.read_table("./ML/tennis.txt", header=None, sep='\t')
+
+Proposed Change:
+Update the path to an absolute or environment-appropriate path:
+
+data = pd.read_table("/content/tennis.txt", header=None, sep='\t')
+
+#For reference: https://github.com/daniel-caleb/decision_tree_lab/blob/985993a8a0a6e620d3471f9007ab9c485ded8235/decision_tree_lab.ipynb
+
+Reason:
+
+./ML/tennis.txt assumes the file exists in a local ML folder, which may not exist in environments like Google Colab.
+/content/tennis.txt points to the file location in Colab, ensuring the code runs without FileNotFoundError.
