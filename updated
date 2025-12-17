@@ -1,0 +1,57 @@
+# Decision Tree Classifier with PDF Visualization (Python)
+
+This project demonstrates how to preprocess categorical data, train a Decision Tree classifier using entropy, visualize the trained model, and export it as a PDF.
+
+```python
+import pandas as pd
+import numpy as np
+from sklearn import tree
+import pydotplus
+
+def createTree(trainingData):
+    # Separate features and labels
+    data = trainingData.iloc[:, :-1]
+    labels = trainingData.iloc[:, -1]
+
+    # Initialize and train the decision tree
+    trainedTree = tree.DecisionTreeClassifier(
+        criterion="entropy"
+    )
+    trainedTree.fit(data, labels)
+
+    return trainedTree
+
+def showtree2pdf(trainedTree, finename):
+    # Export the tree to Graphviz format and save as PDF
+    dot_data = tree.export_graphviz(trainedTree, out_file=None)
+    graph = pydotplus.graph_from_dot_data(dot_data)
+    graph.write_pdf(finename)
+
+def data2vectoc(data):
+    # Convert categorical features to numerical codes
+    names = data.columns[:-1]
+    for i in names:
+        col = pd.Categorical(data[i])
+        data[i] = col.codes
+    return data
+
+# Load training data (tab-separated, no header)
+data = pd.read_table(
+    "/content/tennis.txt",
+    header=None,
+    sep="\t"
+)
+
+# Vectorize categorical data
+trainingvec = data2vectoc(data)
+
+# Train decision tree
+decisionTree = createTree(trainingvec)
+
+# Export decision tree as PDF
+showtree2pdf(decisionTree, "tennis.pdf")
+
+# Download PDF (Google Colab only)
+from google.colab import files
+files.download("tennis.pdf")
+
